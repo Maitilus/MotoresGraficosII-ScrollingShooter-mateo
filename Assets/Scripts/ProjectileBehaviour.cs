@@ -1,0 +1,55 @@
+using System.Data.Common;
+using System.Runtime.CompilerServices;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+public class ProjectileBehaviour : MonoBehaviour
+{
+    #region Variables
+
+    [SerializeField] private float DefaultDamage;
+    [SerializeField] public float Damage;
+    [SerializeField] private float DefaultSpeed;
+    [SerializeField] public float Speed;
+    [SerializeField] private float Lifetime;
+    private Vector2 MoveDirection;
+    private Rigidbody rb;
+
+    #endregion
+
+    private void Start()
+    {
+        rb = gameObject.GetComponent<Rigidbody>();
+        Damage = DefaultDamage;
+        Speed = DefaultSpeed;
+    }
+
+    private void Update()
+    {
+        //Proyectile Lifetime
+        Lifetime -= Time.deltaTime;
+
+        if (Lifetime <= 0)
+        {
+            Destroy(gameObject);
+        }
+    }
+
+    private void FixedUpdate()
+    {
+        rb.AddForce(transform.forward * Speed);
+    }
+
+    //Detect Collision
+    private void OnTriggerEnter(Collider collision)
+    {
+        //Check if Collision is an enemy
+        if (collision.gameObject.CompareTag("Enemy"))
+        {
+            //Apply the Damage
+            collision.gameObject.GetComponent<IRecieveDamage>()?.GetDamaged(Damage);
+
+            Destroy(gameObject);
+        }
+    }
+}
